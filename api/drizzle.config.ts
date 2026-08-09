@@ -5,18 +5,46 @@ import { defineConfig } from 'drizzle-kit';
  * Schema source: shared/schema.ts (the canonical Drizzle + Zod definitions).
  * Migrations output: api/migrations/ (SQL files, versioned).
  *
- * Usage:
- *   npx drizzle-kit generate   → create a new migration from schema changes
- *   npx drizzle-kit migrate    → apply pending migrations to DATABASE_URL
- *   npx drizzle-kit check      → verify schema ↔ migrations consistency
+ * Supports two execution modes:
  *
- * Requires DATABASE_URL to point at a PostgreSQL instance for migrate/push.
+ * LOCAL (default):
+ *   Uses DATABASE_URL for standard PostgreSQL TCP connection.
+ *   npx drizzle-kit migrate
+ *
+ * AURORA (Spec 18+):
+ *   Uses AWS Data API with RDS_CLUSTER_ARN, RDS_SECRET_ARN, DATABASE_NAME.
+ *   Connects over HTTPS — no VPC, NAT, or bastion required.
+ *   npx drizzle-kit migrate  (same command, different env)
+ *
+ * Environment detection:
+ *   If RDS_CLUSTER_ARN is set → uses Data API driver.
+ *   Otherwise → uses standard PostgreSQL driver.
  */
-export default defineConfig({
-  schema: '../shared/schema.ts',
-  out: './migrations',
-  dialect: 'postgresql',
-  dbCredentials: {
-    url: process.env.DATABASE_URL || 'postgres://agrosbo:agrosbo@localhost:5432/agrosbo',
-  },
-});
+
+const isAuroraMode =
+  !!process.env['RDS_CLUSTER_ARN'] &&
+  !!process.env['RDS_SECRET_ARN'] &&
+  !!process.env['DATABASE_NAME'];
+
+export default defineConfig(
+  isAuroraMode
+    ? {
+        schema: '../shared/schema.ts',
+        out: './migrations',
+        dialect: 'postgresql',
+        driver: 'aws-data-api',
+        dbCredentials: {
+          database: process.env['DATABASE_NAME']!,
+          secretArn: process.env['RDS_SECRET_ARN']!,
+          resourceArn: process.env['RDS_CLUSTER_ARN']!,
+        },
+      }
+    : {
+        schema: '../shared/schema.ts',
+        out: './migrations',
+        dialect: 'postgresql',
+        dbCredentials: {
+          url: process.env.DATABASE_URL || 'postgres://agrosbo:agrosbo@localhost:5432/agrosbo',
+        },
+      },
+);

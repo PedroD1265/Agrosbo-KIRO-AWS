@@ -7,8 +7,14 @@
     "build": "tsc -b",
     "clean": "node ../scripts/clean.mjs infra",
     "cdk": "cdk",
-    "deploy:lab": "cdk deploy AgrosboDevSpikeStack",
-    "destroy:lab": "cdk destroy AgrosboDevSpikeStack"
+    "synth": "cdk synth",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy",
+    "destroy": "cdk destroy"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.262.2",
+    "constructs": "^10.4.2"
   },
   "devDependencies": {
     "aws-cdk": "2.1133.0"
