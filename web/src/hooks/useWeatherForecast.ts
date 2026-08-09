@@ -9,10 +9,10 @@ async function fetchForecast(lat: number, lng: number): Promise<WeatherForecast>
     lat: lat.toFixed(4),
     lng: lng.toFixed(4),
   });
-  // Use the central apiFetch so VITE_USE_MOCKS=1 can serve a mocked forecast
-  // without any global fetch monkey-patch. Behaviour without the flag is
-  // identical to the previous direct fetch (same URL, no credentials, no
-  // extra headers) — apiFetch is a pure passthrough in production.
+  // Use the central apiFetch so Lovable mode (--mode lovable) can serve a mocked
+  // forecast without any global fetch monkey-patch. Behaviour outside Lovable
+  // mode is identical to the previous direct fetch (same URL, no credentials,
+  // no extra headers) — apiFetch is a pure passthrough in production.
   const res = await apiFetch(resolveApiUrl(`/api/weather/forecast?${params.toString()}`));
   if (!res.ok) throw new Error(`Weather ${res.status}`);
   return (await res.json()) as WeatherForecast;

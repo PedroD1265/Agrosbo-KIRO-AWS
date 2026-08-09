@@ -1,8 +1,9 @@
 import { isDemoMode } from './adapter';
 
 /**
- * Non-dismissible banner shown when VITE_USE_MOCKS=1.
- * Mounted from `main.tsx` (append to <body>) so it survives route changes.
+ * Non-dismissible banner shown in Lovable mode (--mode lovable).
+ * Mounted from `main.tsx` via dynamic import so it survives route changes
+ * and is excluded from production builds.
  */
 export function mountDemoBannerIfEnabled(): void {
   if (typeof document === 'undefined') return;
