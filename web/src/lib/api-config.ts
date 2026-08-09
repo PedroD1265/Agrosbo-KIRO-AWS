@@ -82,7 +82,7 @@ export async function buildFetchInit(init?: RequestInit): Promise<RequestInit> {
 
 /**
  * Central fetch used by queryClient, auth and any hook that would otherwise
- * call `fetch` directly. In demo mode (VITE_USE_MOCKS=1) it delegates to the
+ * call `fetch` directly. In Lovable mode (--mode lovable) it delegates to the
  * mock adapter; otherwise it is a straight passthrough to global fetch.
  * Kept here (not in queryClient) so every module using the API layer imports
  * from the same integration point.

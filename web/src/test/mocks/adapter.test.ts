@@ -2,21 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiFetch, isDemoMode } from '@/lib/mocks/adapter';
 import { B0_COVERED_ENDPOINTS } from '@/lib/mocks/handlers';
 
-const ORIGINAL = import.meta.env.VITE_USE_MOCKS;
-
-function setFlag(value: string | undefined) {
-  // Vitest exposes import.meta.env as a mutable object.
-  (import.meta.env as Record<string, unknown>).VITE_USE_MOCKS = value;
-}
-
 afterEach(() => {
-  setFlag(ORIGINAL);
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
 describe('mock adapter (B0)', () => {
-  it('is a passthrough to global fetch when VITE_USE_MOCKS is unset', async () => {
-    setFlag(undefined);
+  it('is a passthrough to global fetch when MODE is not lovable', async () => {
+    // Default Vitest MODE is 'test' — not lovable
     expect(isDemoMode()).toBe(false);
     const spy = vi
       .spyOn(globalThis, 'fetch')
@@ -26,8 +19,8 @@ describe('mock adapter (B0)', () => {
     expect(res.status).toBe(200);
   });
 
-  it('serves a mocked /api/tasks payload when VITE_USE_MOCKS=1', async () => {
-    setFlag('1');
+  it('serves a mocked /api/tasks payload when MODE is lovable', async () => {
+    vi.stubEnv('MODE', 'lovable');
     expect(isDemoMode()).toBe(true);
     const spy = vi.spyOn(globalThis, 'fetch');
     const res = await apiFetch('/api/tasks');
@@ -39,7 +32,7 @@ describe('mock adapter (B0)', () => {
   });
 
   it('returns UNMOCKED_ENDPOINT 501 for endpoints outside the B0 list', async () => {
-    setFlag('1');
+    vi.stubEnv('MODE', 'lovable');
     const res = await apiFetch('/api/does-not-exist');
     expect(res.status).toBe(501);
     const body = (await res.json()) as { error: string; path: string; method: string };
@@ -49,7 +42,7 @@ describe('mock adapter (B0)', () => {
   });
 
   it('rejects mutation methods in B0 with UNMOCKED_ENDPOINT (except auth)', async () => {
-    setFlag('1');
+    vi.stubEnv('MODE', 'lovable');
     const res = await apiFetch('/api/tasks', { method: 'POST', body: '{}' });
     expect(res.status).toBe(501);
     const body = (await res.json()) as { error: string };
@@ -57,7 +50,7 @@ describe('mock adapter (B0)', () => {
   });
 
   it('allows POST /api/auth/logout to succeed in demo mode', async () => {
-    setFlag('1');
+    vi.stubEnv('MODE', 'lovable');
     const res = await apiFetch('/api/auth/logout', { method: 'POST' });
     expect(res.status).toBe(204);
   });
